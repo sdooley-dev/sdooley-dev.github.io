@@ -1,5 +1,5 @@
 // Lightweight service worker: network-first with cache fallback for core assets
-const CACHE_NAME = 'sdooley-site-v1';
+const CACHE_NAME = 'sdooley-site-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   './drs/inc/footer.html',
   './drs/css/style.css',
   './drs/css/style2.css',
+  './drs/css/site.css',
 ];
 
 self.addEventListener('install', (event) => {
