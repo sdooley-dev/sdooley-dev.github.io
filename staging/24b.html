@@ -108,7 +108,7 @@
     <div id="footer-container"></div>
 
     <script type="module">
-      import { buildCard, getEventTypeInfo } from './cards.js';
+      import { buildCard, getEventTypeInfo } from 'https://sdooley-dev.github.io/cards.js';
 
       function formatDate(date){ if(!date || date === "N/A") return ""; return new Date(date).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"2-digit"}) }
       function formatForUrl(term){ return (term||"").replace(/\s+/g,"-") }
