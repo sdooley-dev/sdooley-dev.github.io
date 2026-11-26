@@ -151,7 +151,7 @@
       function renderList(searchTerm){
         updatePageTitle((searchTerm?`${formatForDisplay(searchTerm).toLowerCase()} skills & experience`:""), "technical skills & experience");
 
-        loadXLSX("040625-skills.xlsx").then(data => {
+        loadXLSX("../040625-skills.xlsx").then(data => {
           let filtered = !searchTerm ? data : data.filter(it => [it.tag1,it.tag2,it.tag3,it.tag4,it.tag5].some(t => t && t !== "N/A" && t.toLowerCase().includes(searchTerm.toLowerCase())));
           filtered.sort((a,b) => Number(a.e_id) - Number(b.e_id));
 
@@ -189,7 +189,7 @@
 
       /* DETAIL (no title below media, no ID, 80px image if present, large fallback title) */
       function renderDetail(itemId, backHash){
-        loadXLSX("040625-skills.xlsx").then(data => {
+        loadXLSX("../040625-skills.xlsx").then(data => {
           const item = data.find(x => String(x.e_id) === String(itemId));
           const content = document.getElementById("content");
           if(!item){
