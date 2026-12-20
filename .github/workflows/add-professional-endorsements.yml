@@ -1,0 +1,193 @@
+name: Add professional endorsements shortcut
+
+# Scheduled for 2026-12-20 at 03:19 PM EST (20:19 UTC).
+# The date gate makes the otherwise annual cron expression a one-time cleanup.
+on:
+  schedule:
+    - cron: '19 20 20 12 *'
+  workflow_dispatch:
+    inputs:
+      apply_changes:
+        description: 'Commit and push the Endorsements link (unchecked = preview only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: portfolio-content-endorsements-main
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check date and mode
+        id: gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          APPLY_INPUT: ${{ inputs.apply_changes || false }}
+        run: |
+          set -euo pipefail
+          today=$(TZ=America/New_York date +%F)
+          apply=false
+          if [[ "$EVENT_NAME" == schedule ]]; then
+            if [[ "$today" != 2026-12-20 ]]; then
+              echo "Skipping: this one-time schedule is for 2026-12-20."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            apply=true
+          elif [[ "$APPLY_INPUT" == true ]]; then
+            apply=true
+          fi
+          printf 'run=true\napply=%s\n' "$apply" >> "$GITHUB_OUTPUT"
+          echo "Apply changes: $apply (false = preview only)"
+
+      - name: Check out main
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Update the authoritative overview fragment
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          
+          source = Path("content/items/50.html")
+          target = Path("posts/53-professional-endorsements-what-others-have-said.html")
+          if not target.is_file():
+              raise SystemExit("Endorsements destination is missing.")
+          text = source.read_text(encoding="utf-8")
+          old = '  <a href="index.html#item/71">Certifications</a>\n  <a href="index.html#item/70">Tech Skills</a>'
+          new = '  <a href="index.html#item/71">Certifications</a>\n  <a href="https://sdooley-dev.github.io/posts/53-professional-endorsements-what-others-have-said.html">Endorsements</a>\n  <a href="index.html#item/70">Tech Skills</a>'
+          if text.count(new) == 1 and text.count(old) == 0:
+              print("Endorsements shortcut is already present.")
+          elif text.count(old) == 1 and text.count(new) == 0:
+              source.write_text(text.replace(old, new, 1), encoding="utf-8")
+              sw = Path("sw.js")
+              cache = sw.read_text(encoding="utf-8")
+              if cache.count("sdooley-portfolio-20261220-v7") != 1:
+                  raise SystemExit("Unexpected cache version; refusing to overwrite concurrent changes.")
+              sw.write_text(cache.replace("sdooley-portfolio-20261220-v7", "sdooley-portfolio-20261220-v8", 1), encoding="utf-8")
+          else:
+              raise SystemExit("Unexpected professional overview links; no changes committed.")
+          PY
+
+      - name: Regenerate and validate
+        if: steps.gate.outputs.run == 'true'
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/portfolio-venv"
+          "$RUNNER_TEMP/portfolio-venv/bin/python" -m pip install --quiet openpyxl==3.1.5
+          "$RUNNER_TEMP/portfolio-venv/bin/python" tools/update-local-data.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import json
+          class QuickLinks(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inside = False
+                  self.href = None
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "nav" and "profile-quick-links" in attrs.get("class", "").split():
+                      self.inside = True
+                  if self.inside and tag == "a":
+                      self.href = attrs.get("href")
+                      if "target" in attrs:
+                          raise AssertionError("Shortcut must open in the same tab.")
+              def handle_data(self, data):
+                  if self.inside and self.href is not None:
+                      self.links.append((data.strip(), self.href))
+              def handle_endtag(self, tag):
+                  if tag == "a":
+                      self.href = None
+                  elif tag == "nav":
+                      self.inside = False
+          
+          source = Path("content/items/50.html").read_text(encoding="utf-8")
+          page = Path("posts/50-professional-overview.html").read_text(encoding="utf-8")
+          snapshot = Path("data/portfolio-local.js").read_text(encoding="utf-8")
+          data = json.loads(snapshot.split("window.PORTFOLIO_SNAPSHOT = ", 1)[1].strip().removesuffix(";"))
+          assert data["contents"]["50"] == source
+          for html in [source, page]:
+              parser = QuickLinks()
+              parser.feed(html)
+              assert [name for name, href in parser.links] == ["Awards", "Certifications", "Endorsements", "Tech Skills"], parser.links
+              assert parser.links[2][1] == "https://sdooley-dev.github.io/posts/53-professional-endorsements-what-others-have-said.html"
+          assert not Path("contents.html").exists()
+          print("Verified shortcut order, destination, same-tab behavior, and offline snapshot.")
+          PY
+          node --check sw.js
+          node --test tests/model.test.js
+          git diff --check
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "No changes needed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          expected=$(printf '%s\n' content/items/50.html data/portfolio-local.js posts/50-professional-overview.html sw.js | sort)
+          actual=$(git diff --name-only | sort)
+          if [[ "$expected" != "$actual" ]] || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
+            echo "::error::Unexpected changed files; no commit made."
+            git status --short
+            exit 1
+          fi
+          git add -- content/items/50.html data/portfolio-local.js posts/50-professional-overview.html sw.js
+          git diff --cached --check
+          git diff --cached --stat
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        id: publish
+        if: steps.gate.outputs.apply == 'true' && steps.validate.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --author="Steve Dooley <125408242+sdooley-dev@users.noreply.github.com>" \
+            -m "Add Endorsements shortcut to professional overview"
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Request GitHub Pages rebuild
+        if: steps.publish.outputs.sha != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '{status,url}'
+
+      - name: Summarize result
+        if: always()
+        shell: bash
+        env:
+          APPLY_MODE: ${{ steps.gate.outputs.apply }}
+          CHANGED: ${{ steps.validate.outputs.changed }}
+          COMMIT_SHA: ${{ steps.publish.outputs.sha }}
+        run: |
+          if [[ -n "$COMMIT_SHA" ]]; then
+            printf '### Endorsements shortcut commit\n\nCommit: %s\n' "$COMMIT_SHA" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$APPLY_MODE" == false ]]; then
+            printf '### Preview only\n\nNo commit was pushed. See validation results.\n' >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$CHANGED" == false ]]; then
+            printf '### No changes needed\n\nThe shortcut is already present.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
