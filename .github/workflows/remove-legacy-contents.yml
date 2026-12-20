@@ -1,14 +1,14 @@
 name: Remove legacy content redirect
 
-# 09:17 US Eastern (14:17 UTC), December 21.
+# 14:36 EST, December 20 (19:36 UTC).
 # Cron has no year field; the date guard below makes the scheduled run one-time.
 on:
   schedule:
-    - cron: '17 14 21 12 *'
+    - cron: '36 19 20 12 *'
   workflow_dispatch:
     inputs:
       apply_changes:
-        description: 'Commit and push the cleanup (not before December 21, 2026)'
+        description: 'Commit and push the cleanup (not before December 20, 2026)'
         type: boolean
         default: false
 
@@ -37,15 +37,15 @@ jobs:
           today=$(TZ=America/New_York date +%F)
           apply=false
           if [[ "$EVENT_NAME" == schedule ]]; then
-            if [[ "$today" != 2026-12-21 ]]; then
-              echo "Skipping: this one-time schedule is for December 21, 2026."
+            if [[ "$today" != 2026-12-20 ]]; then
+              echo "Skipping: this one-time schedule is for December 20, 2026."
               echo "run=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             apply=true
           elif [[ "$APPLY_INPUT" == true ]]; then
-            if [[ "$today" < 2026-12-21 ]]; then
-              echo "::error::The cleanup must not be committed before December 21, 2026."
+            if [[ "$today" < 2026-12-20 ]]; then
+              echo "::error::The cleanup must not be committed before December 20, 2026."
               exit 1
             fi
             apply=true
@@ -88,7 +88,7 @@ jobs:
               change_once(readme, " The historic `contents.html` URL redirects to `content.html`.", "")
               change_once(sw, "'./contents.html',", "")
               change_once(sw, "'contents.html',", "")
-              change_once(sw, "sdooley-portfolio-20261220-v6", "sdooley-portfolio-20261221-v7")
+              change_once(sw, "sdooley-portfolio-20261220-v6", "sdooley-portfolio-20261220-v7")
               comment = "    # A small compatibility redirect preserves the previously shared reference URL.\n"
               change_once(generator, comment, "")
               generator_text = generator.read_text(encoding="utf-8")
