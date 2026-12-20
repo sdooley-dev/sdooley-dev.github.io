@@ -1,0 +1,192 @@
+name: Remove legacy content redirect
+
+# 09:17 US Eastern (14:17 UTC), December 21.
+# Cron has no year field; the date guard below makes the scheduled run one-time.
+on:
+  schedule:
+    - cron: '17 14 21 12 *'
+  workflow_dispatch:
+    inputs:
+      apply_changes:
+        description: 'Commit and push the cleanup (not before December 21, 2026)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: portfolio-content-redirect-cleanup-main
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check date and mode
+        id: gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          APPLY_INPUT: ${{ inputs.apply_changes || false }}
+        run: |
+          set -euo pipefail
+          today=$(TZ=America/New_York date +%F)
+          apply=false
+          if [[ "$EVENT_NAME" == schedule ]]; then
+            if [[ "$today" != 2026-12-21 ]]; then
+              echo "Skipping: this one-time schedule is for December 21, 2026."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            apply=true
+          elif [[ "$APPLY_INPUT" == true ]]; then
+            if [[ "$today" < 2026-12-21 ]]; then
+              echo "::error::The cleanup must not be committed before December 21, 2026."
+              exit 1
+            fi
+            apply=true
+          fi
+          printf 'run=true\napply=%s\n' "$apply" >> "$GITHUB_OUTPUT"
+          echo "Apply changes: $apply (false = preview only)"
+
+      - name: Check out main
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Remove redirect and update references
+        id: cleanup
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          legacy = Path("contents.html")
+          if not legacy.exists():
+              print("The legacy file is already gone; checking remaining references.")
+          else:
+              # Fail on unexpected edits rather than overwriting newer work.
+              def change_once(path, old, new):
+                  text = path.read_text(encoding="utf-8")
+                  if text.count(old) != 1:
+                      raise SystemExit(f"Expected exactly one matching reference in {path}")
+                  path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+              readme = Path("README.md")
+              sw = Path("sw.js")
+              generator = Path("tools/update-local-data.py")
+              change_once(readme, "contents.html                    Compatibility redirect to content.html\n", "")
+              change_once(readme, " The historic `contents.html` URL redirects to `content.html`.", "")
+              change_once(sw, "'./contents.html',", "")
+              change_once(sw, "'contents.html',", "")
+              change_once(sw, "sdooley-portfolio-20261220-v6", "sdooley-portfolio-20261221-v7")
+              comment = "    # A small compatibility redirect preserves the previously shared reference URL.\n"
+              change_once(generator, comment, "")
+              generator_text = generator.read_text(encoding="utf-8")
+              lines = generator_text.splitlines(keepends=True)
+              targets = [line for line in lines if line.startswith("    (ROOT/'contents.html').write_text(")]
+              if len(targets) != 1:
+                  raise SystemExit("Could not uniquely locate redirect generation.")
+              generator.write_text(generator_text.replace(targets[0], "", 1), encoding="utf-8")
+              legacy.unlink()
+          if not Path("content.html").is_file():
+              raise SystemExit("The current reference page is missing.")
+          PY
+
+          # The workflow intentionally mentions the legacy filename in its cleanup logic.
+          if git grep -n -I -F 'contents.html' -- . ':(exclude).github/workflows/remove-legacy-contents.yml'; then
+            echo "::error::Unexpected references remain; no commit was made."
+            exit 1
+          else
+            rc=$?
+            if [[ "$rc" -ne 1 ]]; then exit "$rc"; fi
+          fi
+
+          # Stage exactly the intended four files. A rerun after success is a no-op.
+          git add -A -- README.md sw.js tools/update-local-data.py
+          if git ls-files --error-unmatch contents.html >/dev/null 2>&1; then
+            git add -u -- contents.html
+          fi
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes needed."
+            exit 0
+          fi
+          expected=$(printf '%s\n' README.md contents.html sw.js tools/update-local-data.py | sort)
+          actual=$(git diff --cached --name-only | sort)
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Unexpected staged files."
+            git diff --cached --name-status
+            exit 1
+          fi
+          git diff --cached --check
+          git diff --cached --stat
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify generated output
+        if: steps.gate.outputs.run == 'true' && steps.cleanup.outputs.changed == 'true'
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/portfolio-venv"
+          "$RUNNER_TEMP/portfolio-venv/bin/python" -m pip install --quiet openpyxl==3.1.5
+          "$RUNNER_TEMP/portfolio-venv/bin/python" tools/update-local-data.py
+          test -f content.html
+          test ! -e contents.html
+          node --check sw.js
+          node --test tests/model.test.js
+          if ! git diff --quiet; then
+            echo "::error::Regeneration modified unexpected files; no commit was made."
+            git diff --stat
+            exit 1
+          fi
+
+      - name: Commit and push
+        id: publish
+        if: steps.gate.outputs.apply == 'true' && steps.cleanup.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Author is the account owner who requested the change.
+          # The Actions bot is the committer, making the automation explicit.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --author="Steve Dooley <125408242+sdooley-dev@users.noreply.github.com>" \
+            -m "Automated cleanup: remove legacy contents redirect"
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Published $(git rev-parse HEAD)"
+
+      - name: Request GitHub Pages rebuild
+        if: steps.publish.outputs.sha != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # A GITHUB_TOKEN push alone does not trigger branch-based Pages builds.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '{status,url}'
+
+      - name: Summarize result
+        if: always()
+        shell: bash
+        env:
+          APPLY_MODE: ${{ steps.gate.outputs.apply }}
+          COMMIT_SHA: ${{ steps.publish.outputs.sha }}
+        run: |
+          if [[ -n "$COMMIT_SHA" ]]; then
+            printf '### Cleanup commit\n\nCommit: %s\n' "$COMMIT_SHA" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$APPLY_MODE" == false ]]; then
+            printf '### Preview only\n\nNo commit was pushed. See the validation steps for results.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
