@@ -1,0 +1,22 @@
+✔ all workbook items and original categories (8.188715ms)
+✔ all tagged entries preserve case-insensitive partial tag matching (0.635112ms)
+✔ ID filter wins over tag; hidden and sentinel items excluded (0.248772ms)
+✔ route and escaped back hash work (0.491065ms)
+✔ detail arrows wrap in original workbook order and hidden items excluded (0.255933ms)
+✔ all single/nested HTML includes and image placeholders resolve to local files (1.098616ms)
+✔ escaping and URL validation (0.379338ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.046262
+
+Chromium regression tests (December 19, 2026)
+PASS: snapshot, 1440px — list, filtering, routes, image expansion, navigation, asset loading
+PASS: workbook, 1440px — list, filtering, routes, image expansion, navigation, asset loading
+PASS: snapshot, 390px — list, filtering, routes, image expansion, navigation, asset loading
+
+Each browser test also resolved all 74 workbook descriptions, including nested content, and exercised a detail tag link.

@@ -1,0 +1,96 @@
+/* Documentation layout only. The archived cards page continues to use style.css. */
+.docs-page{--docs-side:304px;--docs-header:80px;--docs-gutter:clamp(24px,5vw,80px);background:var(--bg)}
+.docs-page .masthead{box-shadow:none}
+.docs-page .mast-inner{width:calc(100% - 48px);max-width:1800px}
+.docs-layout{display:grid;grid-template-columns:var(--docs-side) minmax(0,1fr);max-width:1920px;margin:0 auto;align-items:start}
+.docs-skip{position:fixed;left:12px;top:-100px;z-index:50;background:var(--panel-soft);padding:12px;border:1px solid var(--accent);border-radius:6px}
+.docs-skip:focus{top:12px}
+.docs-sidebar{position:sticky;top:var(--docs-header);height:calc(100dvh - var(--docs-header));background:var(--panel);border-right:1px solid var(--border);overflow:hidden}
+.docs-sidebar-inner{display:flex;flex-direction:column;height:100%;min-height:0;padding:24px 17px 18px}
+.docs-sidebar-title,.docs-search,.docs-filter{flex:none}
+#docs-navigation{min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+.docs-sidebar-title{font-size:14px;font-weight:750;color:var(--text);margin:0 8px 15px}
+.docs-search{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);padding:10px 10px;color:var(--muted);margin-bottom:20px}
+.docs-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.docs-search input{border:0;outline:none;background:transparent;color:var(--text);font-size:13px;width:100%;min-width:0}
+.docs-search input::placeholder{color:var(--muted)}
+.docs-filter{font-size:12px;line-height:1.5;display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--panel-soft);border:1px solid var(--border);padding:7px 9px;border-radius:6px;margin:0 0 13px;overflow-wrap:anywhere}
+.docs-filter a{white-space:nowrap}
+.docs-nav-home,.docs-group summary{display:flex;align-items:center;gap:9px;padding:9px 9px;font-size:13px;font-weight:650;width:100%;border-radius:5px;color:var(--text);text-decoration:none}
+.docs-nav-home i,.docs-group-icon{color:var(--gold);width:16px;text-align:center}
+.docs-nav-home:hover,.docs-group summary:hover,.docs-nav-link:hover{background:var(--panel-soft);color:var(--accent);text-decoration:none}
+.docs-nav-home.active{background:var(--panel-soft);color:var(--accent);box-shadow:inset 2px 0 var(--accent)}
+.docs-group{margin:4px 0}
+.docs-group summary{cursor:pointer;list-style:none}
+.docs-group summary::-webkit-details-marker{display:none}
+.docs-group summary .docs-group-caret{font-size:10px;color:var(--muted);margin-left:auto;transition:transform .15s}
+.docs-group[open] summary .docs-group-caret{transform:rotate(90deg)}
+.docs-group-count{font-size:10px;color:var(--muted);font-weight:500;white-space:nowrap}
+.docs-group-list{margin:0 0 7px 16px;padding:3px 0 3px 9px;border-left:1px solid var(--border)}
+.docs-nav-link{font-size:12.5px;line-height:1.45;color:var(--muted);display:block;padding:7px 8px;border-radius:5px;overflow-wrap:anywhere}
+.docs-nav-link.active{background:var(--panel-soft);color:var(--accent);box-shadow:inset 2px 0 var(--accent);font-weight:650}
+.docs-nav-empty{font-size:12px;color:var(--muted);padding:9px}
+.docs-mobile-bar{display:none}
+.docs-main{min-width:0;width:100%;max-width:1240px;margin:0 auto;padding:48px var(--docs-gutter) 0;min-height:calc(100dvh - var(--docs-header));display:flex;flex-direction:column}
+.docs-main:focus{outline:none}
+.docs-home{min-width:0;padding:18px 0 0;min-height:560px}
+.docs-eyebrow{color:var(--gold);font-size:13px;font-weight:700;margin:0 0 19px;display:flex;align-items:center;gap:8px}
+.docs-home h1{font-size:clamp(35px,4.5vw,62px);line-height:1.12;letter-spacing:-2px;margin:0;max-width:930px;min-height:2.24em}
+.docs-intro{font-size:clamp(16px,1.6vw,20px);line-height:1.6;color:var(--muted);max-width:720px;margin:14px 0 26px}
+.docs-home-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.docs-primary,.docs-secondary{display:inline-flex;align-items:center;gap:12px;border-radius:7px;padding:11px 15px;font-weight:700;font-size:13px}
+.docs-primary{color:var(--bg);background:var(--accent);border:1px solid var(--accent)}
+.docs-primary:hover{background:#80e7ff;text-decoration:none}
+.docs-secondary{color:var(--accent);border:1px solid var(--border);background:var(--panel)}
+.docs-secondary:hover{border-color:var(--accent);text-decoration:none}
+.docs-home-guide{max-width:730px;margin:44px 0 32px;border-top:1px solid var(--border);padding-top:24px}
+.docs-home-guide h2{color:var(--text);font-size:21px;margin:0 0 8px;letter-spacing:-.35px}
+.docs-home-guide p{color:var(--muted);font-size:15px;line-height:1.65;margin:0}
+.logo-banner{margin:34px 0 26px;padding:19px 0 20px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);min-width:0}
+.logo-banner-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.logo-banner-heading h2{font-size:12px;font-weight:650;color:var(--muted);margin:0}
+.logo-pause{border:1px solid var(--border);color:var(--muted);background:var(--panel);border-radius:5px;width:30px;height:30px;display:grid;place-items:center}
+.logo-pause:hover{border-color:var(--accent);color:var(--accent)}
+.logo-marquee{width:100%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.logo-track{display:flex;width:max-content;animation:docs-logo-scroll 38s linear infinite;will-change:transform}
+.logo-set{display:flex;align-items:center;gap:48px;padding-right:48px;flex:none}
+.logo-set img{height:37px;max-width:148px;width:auto;object-fit:contain;flex:none;display:block}
+.logo-set img[data-logo="booz-allen-hamilton.svg"]{max-width:178px}
+.logo-set img[data-logo="department-of-defense.svg"]{height:43px}
+.logo-banner.paused .logo-track,.logo-marquee:hover .logo-track{animation-play-state:paused}
+@keyframes docs-logo-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.docs-breadcrumb{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.docs-breadcrumb a{color:var(--muted)}
+.docs-breadcrumb a:hover{color:var(--accent)}
+.docs-breadcrumb i{font-size:9px;color:var(--muted)}
+.docs-article,.docs-matches{width:100%;max-width:870px}
+.docs-article h1,.docs-matches h1{font-size:clamp(28px,3.5vw,46px);line-height:1.16;letter-spacing:-1.3px;margin:0 0 18px;color:var(--accent);overflow-wrap:anywhere}
+.docs-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:34px;border-bottom:1px solid var(--border);padding:0 0 16px;margin-bottom:25px;color:var(--muted);font-size:12px}
+.docs-meta .sponsor-logo img{max-height:28px;max-width:180px}
+.docs-article .article-content{font-size:16px;line-height:1.75;color:var(--text)}
+.docs-article .article-content p{margin-bottom:16px}
+.docs-article .article-content .duplicate-title{display:none}
+.docs-article .article-content img.expandable-image,.docs-article .detail-media img{cursor:zoom-in}
+.docs-article .article-content img{max-width:100%}
+.docs-article .detail-media{margin:8px 0 24px}
+.docs-article .detail-tags{border-top:1px solid var(--border);background:transparent;padding:16px 0;margin-top:22px}
+.docs-article-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-top:1px solid var(--border);padding:23px 0 12px;margin-top:16px}
+.docs-article-nav a{border:1px solid var(--border);border-radius:8px;min-width:0;padding:13px 15px;color:var(--text);font-size:13px;overflow-wrap:anywhere}
+.docs-article-nav a:hover{border-color:var(--accent);text-decoration:none;color:var(--accent);background:var(--panel)}
+.docs-article-nav small{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}
+.docs-article-nav a[rel="prev"]{grid-column:1;text-align:left}
+.docs-article-nav a[rel="next"]{grid-column:2;text-align:right}
+.docs-result-note{color:var(--muted);margin:-3px 0 25px}
+.docs-result-group{margin-bottom:24px}
+.docs-result-group h2{font-size:16px;color:var(--text);margin:0 0 8px}
+.docs-result-group a{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:12px 2px;color:var(--text);font-size:14px;line-height:1.5;text-decoration:none}
+.docs-result-group a:hover{color:var(--accent)}
+.docs-result-group a i{color:var(--accent);flex:none;font-size:11px}
+.docs-footer{margin-top:auto;padding:28px 0 25px}
+.docs-footer .shell{width:100%}
+.docs-footer nav{justify-content:flex-start;gap:10px 15px}
+.docs-footer{text-align:left}
+@media(max-width:1050px){.docs-page{--docs-side:265px;--docs-gutter:30px}.docs-home h1{font-size:clamp(33px,4.8vw,54px)}}
+@media(max-width:900px){.docs-page{--docs-header:66px;--docs-gutter:22px}.docs-page .mast-inner{width:calc(100% - 28px)}.docs-layout{display:block}.docs-mobile-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}.docs-mobile-bar button{display:flex;gap:8px;align-items:center;font-size:12px}.docs-mobile-bar span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0}.docs-sidebar{display:none;position:relative;top:auto;height:60vh;max-height:60vh;border-right:0;border-bottom:1px solid var(--border)}.docs-sidebar.is-open{display:block}.docs-sidebar-inner{padding:18px 16px}.docs-main{padding-top:30px;min-height:calc(100dvh - 120px)}.docs-home{padding-top:8px;min-height:0}.docs-home h1{letter-spacing:-1.2px;font-size:clamp(32px,7.8vw,52px)}.docs-home-guide{margin-top:31px}.logo-banner{margin-top:26px}.logo-set{gap:31px;padding-right:31px}.logo-set img{height:31px;max-width:126px}.logo-set img[data-logo="booz-allen-hamilton.svg"]{max-width:145px}.logo-set img[data-logo="department-of-defense.svg"]{height:37px}}
+@media(max-width:560px){.docs-page{--docs-gutter:17px}.docs-main{padding-top:24px}.docs-article h1,.docs-matches h1{font-size:30px}.docs-article .article-content{font-size:15px}.docs-home-links{gap:8px}.docs-primary,.docs-secondary{padding:10px 12px;font-size:12px}.docs-article-nav a{padding:10px;font-size:12px}.docs-meta{gap:10px}}
+@media(prefers-reduced-motion:reduce){.logo-marquee{overflow-x:auto;mask-image:none;scrollbar-width:thin}.logo-track{animation:none!important;transform:none!important;will-change:auto}.logo-set[aria-hidden=true]{display:none}.logo-pause{display:none}}

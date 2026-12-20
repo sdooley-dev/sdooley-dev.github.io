@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <title>{{PAGE_TITLE}} | Steve Dooley, MBA</title>
+  <link rel="canonical" href="{{CANONICAL}}">
+  <link rel="icon" href="../img/profile-steve-dooley-v2.jfif">
+  <link rel="stylesheet" href="../css/fontawesome.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/content.css">
+  <link rel="stylesheet" href="../css/docs.css">
+  <script defer src="../js/model.js"></script>
+  <script defer src="../data/layout-local.js"></script>
+  <script defer src="../js/navigation.js"></script>
+  <script defer src="../js/seo-page.js"></script>
+</head>
+<body class="docs-page seo-post-page">
+  <a class="docs-skip" href="#main-content">Skip to content</a>
+  <header id="header-container" class="masthead">{{HEADER}}</header>
+  <div class="docs-layout">
+    <div class="docs-mobile-bar">
+      <button id="docs-menu-toggle" class="subtle" type="button" aria-expanded="false" aria-controls="docs-sidebar"><i class="fa-solid fa-list" aria-hidden="true"></i> Browse portfolio <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+      <span id="mobile-current">{{TITLE}}</span>
+    </div>
+    <aside id="docs-sidebar" class="docs-sidebar" aria-label="Portfolio navigation">
+      <div class="docs-sidebar-inner">
+        <div class="docs-sidebar-title">Knowledge repository</div>
+        <label class="docs-search" for="docs-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="docs-search" type="search" placeholder="Find a topic…" autocomplete="off" aria-label="Search portfolio titles and tags"></label>
+        <nav id="docs-navigation" aria-label="Portfolio topics">{{SIDEBAR}}</nav>
+      </div>
+    </aside>
+    <main id="main-content" class="docs-main" tabindex="-1">
+      <article id="docs-article" class="docs-article">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span>{{CATEGORY}}</span></nav>
+        <h1 id="article-title">{{TITLE}}</h1>
+        <div class="docs-meta">{{META}}</div>
+        {{IMAGE}}
+        <div id="article-content" class="article-content">{{BODY}}</div>
+        {{TAGS}}
+        {{NEIGHBORS}}
+      </article>
+      <footer id="footer-container" class="footer docs-footer">{{FOOTER}}</footer>
+    </main>
+  </div>
+  <dialog id="image-dialog" class="image-dialog" aria-label="Enlarged image"><button type="button" class="close-image icon-button" aria-label="Close expanded image"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><img id="expanded-image" alt=""></dialog>
+</body>
+</html>

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Regenerate offline data and the post reference from the workbook and HTML."""
+from pathlib import Path
+from datetime import datetime, date, time
+from html import escape
+from urllib.parse import quote
+import json
+import re
+from openpyxl import load_workbook
+from collections import Counter
+from seo_pages import build as build_seo, sidebar
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def normalize(value):
+    if value is None:
+        return 'N/A'
+    if isinstance(value, (datetime, date)):
+        return value.strftime('%Y-%m-%d')
+    if isinstance(value, time):
+        return value.isoformat()
+    return str(value)
+
+def valid(value):
+    return value is not None and str(value).strip() != '' and str(value) != 'N/A'
+
+def visible(row):
+    return (valid(row.get('e_id')) and str(row['e_id']) != '999'
+            and str(row.get('hide', '')).lower() != 'yes')
+
+def numeric_id(row):
+    return int(str(row['e_id']).strip())
+
+def cell(value):
+    return escape(str(value).strip()) if valid(value) else '<span class="missing">—</span>'
+
+def tag_link(tag):
+    fragment = quote(re.sub(r'\s+', '-', tag), safe='')
+    return f'<a class="tag" href="index.html#{fragment}">{escape(tag)}</a>'
+
+def contents_table(published, seo_manifest):
+    table_rows = []
+    for row in published:
+        eid = str(row['e_id']).strip()
+        title = cell(row.get('e_title'))
+        typ = cell(row.get('e_type'))
+        tags = [str(row[f'tag{i}']).strip() for i in range(1, 6) if valid(row.get(f'tag{i}'))]
+        tag_html = ''.join(map(tag_link, tags))
+        tag_cell = f'<div class="tag-list">{tag_html}</div>' if tags else '<span class="missing">—</span>'
+        sponsor = cell(row.get('e_sponsoring'))
+        link = seo_manifest.get(eid, 'index.html#item/'+quote(eid, safe=''))
+        table_rows.append(
+            f'          <tr><td>{escape(eid)}</td><td><a class="post-title" href="{escape(link)}">'
+            f'{title}</a></td><td>{typ}</td><td>{tag_cell}</td><td>{sponsor}</td></tr>'
+        )
+    template = (ROOT/'tools/contents-template.html').read_text(encoding='utf-8')
+    counts=Counter()
+    labels={}
+    for row in published:
+        row_tags=set()
+        for i in range(1,6):
+            if valid(row.get(f'tag{i}')):
+                tag=str(row[f'tag{i}']).strip()
+                key=tag.casefold()
+                labels.setdefault(key,tag)
+                row_tags.add(key)
+        counts.update(row_tags)
+    tag_rows='\n'.join(f'          <li>{tag_link(labels[key])}<span class="tag-count">{counts[key]}</span></li>' for key in sorted(counts))
+    return template.replace('{{COUNT}}', str(len(published))).replace('{{ROWS}}', '\n'.join(table_rows)).replace('{{TAGS}}',tag_rows)
+
+def main():
+    workbook = load_workbook(ROOT/'data/040625-skills.xlsx', data_only=True, read_only=True)
+    try:
+        rows = iter(workbook.worksheets[0].values)
+        headers = next(rows)
+        records = [{str(k): normalize(v) for k, v in zip(headers, row) if k is not None}
+                   for row in rows if any(v is not None for v in row)]
+    finally:
+        workbook.close()
+    contents = {p.stem: p.read_text(encoding='utf-8') for p in sorted((ROOT/'content/items').glob('*.html'))}
+    published = [r for r in records if visible(r)]
+    try:
+        published.sort(key=numeric_id)
+    except ValueError as exc:
+        raise SystemExit('Please use numeric e_id values for published records.') from exc
+    if len({numeric_id(row) for row in published}) != len(published):
+        raise SystemExit('Duplicate e_id in published records. Assign each post a unique ID.')
+    for row in published:
+        eid = str(row['e_id'])
+        if not valid(row.get('e_title')):
+            raise SystemExit(f'Item {eid} needs an e_title.')
+        if row.get('e_desc') == '[inc]' and eid not in contents:
+            raise SystemExit(f'Item {eid} uses [inc] but content/items/{eid}.html is missing.')
+    # Prepare all outputs before writing any.
+    snapshot = {'records': records, 'contents': contents}
+    layout = {name: (ROOT/'content'/f'{name}.html').read_text(encoding='utf-8') for name in ('header', 'footer')}
+    manifest, seo_outputs = build_seo(ROOT, published, contents, layout)
+    table = contents_table(published, manifest)
+    # Real anchor links are present in the initial homepage HTML, even before
+    # JavaScript replaces this list with the full dynamic navigation.
+    initial = sidebar(published, '', manifest, base='')
+    index = (ROOT/'index.html').read_text(encoding='utf-8')
+    pattern = r'(?s)(<!-- SEO-ARTICLE-LINKS:START -->).*?(<!-- SEO-ARTICLE-LINKS:END -->)'
+    index, changed = re.subn(pattern, lambda m: m.group(1)+'\n'+initial+'\n'+m.group(2), index)
+    if changed != 1:
+        raise ValueError('SEO article link markers missing from index.html.')
+    seo_outputs['index.html'] = index
+    (ROOT/'data/portfolio-local.js').write_text(
+        '/* Generated by tools/update-local-data.py. Do not edit manually. */\nwindow.PORTFOLIO_SNAPSHOT = '
+        + json.dumps(snapshot, ensure_ascii=True, separators=(',', ':')) + ';\n', encoding='utf-8')
+    (ROOT/'data/layout-local.js').write_text(
+        '/* Generated by tools/update-local-data.py. */\nwindow.PORTFOLIO_LAYOUT = '
+        + json.dumps(layout, ensure_ascii=True, separators=(',', ':')) + ';\n', encoding='utf-8')
+    (ROOT/'content.html').write_text(table, encoding='utf-8')
+    # A small compatibility redirect preserves the previously shared reference URL.
+    (ROOT/'contents.html').write_text('<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=content.html"><title>Portfolio contents moved</title></head><body><p><a href="content.html">Portfolio contents</a></p></body></html>\n',encoding='utf-8')
+    for rel, html in seo_outputs.items():
+        path = ROOT/rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(html, encoding='utf-8')
+    print(f'Generated {len(manifest)} crawlable articles, sitemap.xml, robots.txt, and llms.txt.')
+    print(f'Saved {len(records)} rows and {len(contents)} content fragments.')
+    print(f'Generated content.html with {len(published)} published posts, sorted by E ID.')
+
+if __name__ == '__main__':
+    main()

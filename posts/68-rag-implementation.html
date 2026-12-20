@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="This Website as a RAG Implementation: A Technical Case Study What is RAG and How This Site Demonstrates It Retrieval-Augmented Generation (RAG) is an AI…">
+  <title>RAG Implementation | Steve Dooley, MBA</title>
+  <link rel="canonical" href="https://sdooley-dev.github.io/posts/68-rag-implementation.html">
+  <link rel="icon" href="../img/profile-steve-dooley-v2.jfif">
+  <link rel="stylesheet" href="../css/fontawesome.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/content.css">
+  <link rel="stylesheet" href="../css/docs.css">
+  <script defer src="../js/model.js"></script>
+  <script defer src="../data/layout-local.js"></script>
+  <script defer src="../js/navigation.js"></script>
+  <script defer src="../js/seo-page.js"></script>
+</head>
+<body class="docs-page seo-post-page">
+  <a class="docs-skip" href="#main-content">Skip to content</a>
+  <header id="header-container" class="masthead"><div class="shell mast-inner">
+  <a class="brand" href="../index.html">
+    <img class="profile-photo" src="../img/profile-steve-dooley-v2.jfif" alt="Steve Dooley">
+    <span>Steve Dooley, MBA <small>Data Engineering / AI / Cloud</small></span>
+  </a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a href="../index.html">Home</a>
+    <a href="../index.html#item/53">Endorsements</a>
+    <details class="nav-dropdown">
+      <summary>Topics <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <div class="dropdown-content">
+        <a href="../index.html#item/64">Palantir Foundry</a>
+        <a href="../index.html#item/69">Retrieval Augmented Generation (RAG)</a>
+        <a href="../presentation/1-ai-future-of-productivity.html">AI – Future of Productivity</a>
+      </div>
+    </details>
+    <a href="../index.html#item/66">About This Site</a>
+    <details class="nav-dropdown">
+      <summary>Resume <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <div class="dropdown-content">
+        <a href="../steve-dooley-web-resume-1220.pdf">Resume in pdf</a>
+        <a href="../index.html#item/50">Professional Overview</a>
+        <a href="../index.html#item/77">Awards</a>
+        <a href="../index.html#item/71">Certifications</a>
+        <a href="../index.html#item/70">Tech Skills</a>
+      </div>
+    </details>
+    <a href="https://www.linkedin.com/in/stevedooley/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <details class="nav-dropdown contact-dropdown">
+      <summary>Contact <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <div class="dropdown-content">
+        <p>The best way to contact me is through LinkedIn.</p>
+        <a href="https://www.linkedin.com/in/stevedooley/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      </div>
+    </details>
+  </nav>
+  <button class="mobile-menu-toggle subtle" type="button" aria-expanded="false" aria-controls="mobile-menu"><i class="fa-solid fa-bars" aria-hidden="true"></i> Menu</button>
+</div>
+<nav id="mobile-menu" class="mobile-nav shell" aria-label="Mobile navigation" hidden>
+  <!-- The desktop navigation is cloned by navigation.js to keep both menus synchronized. -->
+  <button type="button" class="subtle mobile-menu-close">Close menu</button>
+</nav>
+</header>
+  <div class="docs-layout">
+    <div class="docs-mobile-bar">
+      <button id="docs-menu-toggle" class="subtle" type="button" aria-expanded="false" aria-controls="docs-sidebar"><i class="fa-solid fa-list" aria-hidden="true"></i> Browse portfolio <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+      <span id="mobile-current">RAG Implementation</span>
+    </div>
+    <aside id="docs-sidebar" class="docs-sidebar" aria-label="Portfolio navigation">
+      <div class="docs-sidebar-inner">
+        <div class="docs-sidebar-title">Knowledge repository</div>
+        <label class="docs-search" for="docs-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="docs-search" type="search" placeholder="Find a topic…" autocomplete="off" aria-label="Search portfolio titles and tags"></label>
+        <nav id="docs-navigation" aria-label="Portfolio topics"><a class="docs-nav-home" href="../index.html"><i class="fa-solid fa-house" aria-hidden="true"></i> Overview</a>
+<details class="docs-group" data-group="featured" open><summary><i class="docs-group-icon fa-solid fa-bullseye" aria-hidden="true"></i><span>Featured</span><span class="docs-group-count">19</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/50-professional-overview.html" data-item-id="50" data-search="Professional Overview Booz Allen Work Experience">Professional Overview</a>
+<a class="docs-nav-link" href="../posts/77-awards.html" data-item-id="77" data-search="Awards Booz Allen Awards awards">Awards</a>
+<a class="docs-nav-link" href="../posts/83-claude-code-github-deployment-workflow.html" data-item-id="83" data-search="Claude Code - GitHub Deployment Workflow Booz Allen Work Experience claude code github agentic ai">Claude Code - GitHub Deployment Workflow</a>
+<a class="docs-nav-link" href="../posts/86-interactive-investment-portfolio-allocation-dashboard.html" data-item-id="86" data-search="Interactive Investment Portfolio Allocation Dashboard Booz Allen Work Experience finance data science and analytics software engineering javascript">Interactive Investment Portfolio Allocation Dashboard</a>
+<a class="docs-nav-link" href="../posts/53-professional-endorsements-what-others-have-said.html" data-item-id="53" data-search="Professional Endorsements / What Others Have Said Booz Allen Work Experience">Professional Endorsements / What Others Have Said</a>
+<a class="docs-nav-link" href="../posts/82-moveworks-servicenow-agentic-ai-workflow.html" data-item-id="82" data-search="Moveworks/ServiceNow Agentic AI Workflow Booz Allen Work Experience agentic ai moveworks servicenow yaml">Moveworks/ServiceNow Agentic AI Workflow</a>
+<a class="docs-nav-link" href="../posts/67-rag-app-using-github-repo-as-datasource.html" data-item-id="67" data-search="RAG App using GitHub Repo as Datasource Booz Allen Work Experience rag (retrieval augmented generation) gen ai artificial intelligence chatgpt">RAG App using GitHub Repo as Datasource</a>
+<a class="docs-nav-link" href="../posts/46-palantir-use-case-engineer-certification-associate.html" data-item-id="46" data-search="Palantir Use Case Engineer Certification - Associate Palantir Courses &amp; Certificates palantir palantir foundry data science and analytics artificial intelligence ontology">Palantir Use Case Engineer Certification - Associate</a>
+<a class="docs-nav-link active" href="../posts/68-rag-implementation.html" data-item-id="68" data-search="RAG Implementation Booz Allen Work Experience rag (retrieval augmented generation) gen ai artificial intelligence javascript web development">RAG Implementation</a>
+<a class="docs-nav-link" href="../posts/69-rag-implementation-projects.html" data-item-id="69" data-search="RAG Implementation Projects Booz Allen Case Studies rag (retrieval augmented generation) gen ai artificial intelligence palantir AIP">RAG Implementation Projects</a>
+<a class="docs-nav-link" href="../posts/70-software-cots-skills.html" data-item-id="70" data-search="Software (COTS) &amp; Skills Booz Allen Work Experience artificial intelligence palantir scripting languages software engineering">Software (COTS) &amp; Skills</a>
+<a class="docs-nav-link" href="../posts/71-technical-certifications.html" data-item-id="71" data-search="Technical Certifications Booz Allen Courses &amp; Certificates artificial intelligence palantir scripting languages software engineering">Technical Certifications</a>
+<a class="docs-nav-link" href="../posts/72-gold-award.html" data-item-id="72" data-search="Gold Award Booz Allen Awards awards">Gold Award</a>
+<a class="docs-nav-link" href="../posts/44-case-study-salesforce-palantir-colab.html" data-item-id="44" data-search="Case Study: Salesforce / Palantir Colab Booz Allen Case Studies palantir salesforce palantir foundry">Case Study: Salesforce / Palantir Colab</a>
+<a class="docs-nav-link" href="../posts/39-databricks-fundamentals-accreditation.html" data-item-id="39" data-search="Databricks Fundamentals Accreditation Databricks Courses &amp; Certificates data science and analytics databricks">Databricks Fundamentals Accreditation</a>
+<a class="docs-nav-link" href="../posts/51-javascript-typescript-class.html" data-item-id="51" data-search="JavaScript / TypeScript Class Stony Point Inc Courses &amp; Certificates javascript typescript salesforce">JavaScript / TypeScript Class</a>
+<a class="docs-nav-link" href="../posts/31-javascript-foundational.html" data-item-id="31" data-search="JavaScript Foundational Booz Allen Courses &amp; Certificates scripting languages javascript web development">JavaScript Foundational</a>
+<a class="docs-nav-link" href="../posts/40-palantir-foundry-aip-artificial-intelligence-platform-builder-foundations.html" data-item-id="40" data-search="Palantir Foundry &amp; AIP (Artificial Intelligence Platform) Builder Foundations Palantir Courses &amp; Certificates artificial intelligence data science and analytics palantir">Palantir Foundry &amp; AIP (Artificial Intelligence Platform) Builder Foundations</a>
+<a class="docs-nav-link" href="../posts/52-palantir-python-pyspark-code.html" data-item-id="52" data-search="Palantir Python / PySpark Code Palantir Case Studies pyspark python palantir">Palantir Python / PySpark Code</a>
+</div></details>
+<details class="docs-group" data-group="experience" open><summary><i class="docs-group-icon fa-solid fa-id-badge" aria-hidden="true"></i><span>Work Experience</span><span class="docs-group-count">19</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/50-professional-overview.html" data-item-id="50" data-search="Professional Overview Booz Allen Work Experience">Professional Overview</a>
+<a class="docs-nav-link" href="../posts/83-claude-code-github-deployment-workflow.html" data-item-id="83" data-search="Claude Code - GitHub Deployment Workflow Booz Allen Work Experience claude code github agentic ai">Claude Code - GitHub Deployment Workflow</a>
+<a class="docs-nav-link" href="../posts/86-interactive-investment-portfolio-allocation-dashboard.html" data-item-id="86" data-search="Interactive Investment Portfolio Allocation Dashboard Booz Allen Work Experience finance data science and analytics software engineering javascript">Interactive Investment Portfolio Allocation Dashboard</a>
+<a class="docs-nav-link" href="../posts/53-professional-endorsements-what-others-have-said.html" data-item-id="53" data-search="Professional Endorsements / What Others Have Said Booz Allen Work Experience">Professional Endorsements / What Others Have Said</a>
+<a class="docs-nav-link" href="../posts/65-palantir-building-a-rag-workflow-using-pipeline-builder-and-aip-logic.html" data-item-id="65" data-search="Palantir: Building a RAG Workflow using Pipeline Builder and AIP Logic Booz Allen Work Experience palantir pipeline builder AIP rag (retrieval augmented generation) gen ai">Palantir: Building a RAG Workflow using Pipeline Builder and AIP Logic</a>
+<a class="docs-nav-link" href="../posts/82-moveworks-servicenow-agentic-ai-workflow.html" data-item-id="82" data-search="Moveworks/ServiceNow Agentic AI Workflow Booz Allen Work Experience agentic ai moveworks servicenow yaml">Moveworks/ServiceNow Agentic AI Workflow</a>
+<a class="docs-nav-link" href="../posts/67-rag-app-using-github-repo-as-datasource.html" data-item-id="67" data-search="RAG App using GitHub Repo as Datasource Booz Allen Work Experience rag (retrieval augmented generation) gen ai artificial intelligence chatgpt">RAG App using GitHub Repo as Datasource</a>
+<a class="docs-nav-link active" href="../posts/68-rag-implementation.html" data-item-id="68" data-search="RAG Implementation Booz Allen Work Experience rag (retrieval augmented generation) gen ai artificial intelligence javascript web development" aria-current="page">RAG Implementation</a>
+<a class="docs-nav-link" href="../posts/70-software-cots-skills.html" data-item-id="70" data-search="Software (COTS) &amp; Skills Booz Allen Work Experience artificial intelligence palantir scripting languages software engineering">Software (COTS) &amp; Skills</a>
+<a class="docs-nav-link" href="../posts/59-amazon-3p-operator-service-provider.html" data-item-id="59" data-search="Amazon 3P Operator &amp; Service Provider Amazon 3P Operator Work Experience data science and analytics artificial intelligence">Amazon 3P Operator &amp; Service Provider</a>
+<a class="docs-nav-link" href="../posts/54-automation-test-engineer-cloud-based-crm.html" data-item-id="54" data-search="Automation Test Engineer (cloud-based CRM) Booz Allen Work Experience automation palantir data science and analytics java xml">Automation Test Engineer (cloud-based CRM)</a>
+<a class="docs-nav-link" href="../posts/60-full-stack-developer-consultant.html" data-item-id="60" data-search="Full Stack Developer / Consultant Teleradnow Work Experience web development javascript software engineering">Full Stack Developer / Consultant</a>
+<a class="docs-nav-link" href="../posts/63-senior-content-manager.html" data-item-id="63" data-search="Senior Content Manager ECI Cloud Solutions Work Experience sql software engineering xml">Senior Content Manager</a>
+<a class="docs-nav-link" href="../posts/55-software-developer-salesforce-omnistudio.html" data-item-id="55" data-search="Software Developer (Salesforce OmniStudio) Booz Allen Work Experience salesforce software engineering">Software Developer (Salesforce OmniStudio)</a>
+<a class="docs-nav-link" href="../posts/57-software-developer-salesforce.html" data-item-id="57" data-search="Software Developer (Salesforce) Booz Allen Work Experience automation salesforce software engineering">Software Developer (Salesforce)</a>
+<a class="docs-nav-link" href="../posts/58-software-developer-salesforce.html" data-item-id="58" data-search="Software Developer (Salesforce) Booz Allen Work Experience automation salesforce software engineering">Software Developer (Salesforce)</a>
+<a class="docs-nav-link" href="../posts/56-solution-engineer-reporting-data-analytics.html" data-item-id="56" data-search="Solution Engineer (Reporting &amp; Data Analytics) Booz Allen Work Experience data science and analytics salesforce software engineering">Solution Engineer (Reporting &amp; Data Analytics)</a>
+<a class="docs-nav-link" href="../posts/61-web-application-developer.html" data-item-id="61" data-search="Web Application Developer Freedom Communications Work Experience web development javascript software engineering">Web Application Developer</a>
+<a class="docs-nav-link" href="../posts/62-web-application-developer-lockheed-martin.html" data-item-id="62" data-search="Web Application Developer | Lockheed Martin Lockheed Martin Information Services Work Experience web development oracle javascript sql">Web Application Developer | Lockheed Martin</a>
+</div></details>
+<details class="docs-group" data-group="courses"><summary><i class="docs-group-icon fa-solid fa-university" aria-hidden="true"></i><span>Courses &amp; Certificates</span><span class="docs-group-count">36</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/10-xml-standards-course.html" data-item-id="10" data-search="XML Standards Course Lockheed Martin Information Services Courses &amp; Certificates web development xml">XML Standards Course</a>
+<a class="docs-nav-link" href="../posts/46-palantir-use-case-engineer-certification-associate.html" data-item-id="46" data-search="Palantir Use Case Engineer Certification - Associate Palantir Courses &amp; Certificates palantir palantir foundry data science and analytics artificial intelligence ontology">Palantir Use Case Engineer Certification - Associate</a>
+<a class="docs-nav-link" href="../posts/71-technical-certifications.html" data-item-id="71" data-search="Technical Certifications Booz Allen Courses &amp; Certificates artificial intelligence palantir scripting languages software engineering">Technical Certifications</a>
+<a class="docs-nav-link" href="../posts/34-artificial-intelligence-consultant-expert.html" data-item-id="34" data-search="Artificial Intelligence Consultant Expert Booz Allen Courses &amp; Certificates artificial intelligence gen ai">Artificial Intelligence Consultant Expert</a>
+<a class="docs-nav-link" href="../posts/35-artificial-intelligence-consultant-practitioner.html" data-item-id="35" data-search="Artificial Intelligence Consultant Practitioner Booz Allen Courses &amp; Certificates artificial intelligence">Artificial Intelligence Consultant Practitioner</a>
+<a class="docs-nav-link" href="../posts/27-artificial-intelligence-enablement-ai-aware.html" data-item-id="27" data-search="Artificial Intelligence, Enablement (AI Aware) Booz Allen Courses &amp; Certificates artificial intelligence">Artificial Intelligence, Enablement (AI Aware)</a>
+<a class="docs-nav-link" href="../posts/28-artificial-intelligence-foundational.html" data-item-id="28" data-search="Artificial Intelligence, Foundational Booz Allen Courses &amp; Certificates artificial intelligence">Artificial Intelligence, Foundational</a>
+<a class="docs-nav-link" href="../posts/15-aws-amazon-web-services-cloud-practitioner.html" data-item-id="15" data-search="AWS - Amazon Web Services Cloud Practitioner Amazon Web Services (AWS) Courses &amp; Certificates cloud platform aws">AWS - Amazon Web Services Cloud Practitioner</a>
+<a class="docs-nav-link" href="../posts/25-certified-tableau-crm-and-einstein-discovery-consultant.html" data-item-id="25" data-search="Certified Tableau CRM and Einstein Discovery Consultant Salesforce Courses &amp; Certificates cloud platform data science and analytics">Certified Tableau CRM and Einstein Discovery Consultant</a>
+<a class="docs-nav-link" href="../posts/49-cloud-computing-essentials.html" data-item-id="49" data-search="Cloud Computing Essentials Booz Allen Courses &amp; Certificates cloud platform aws">Cloud Computing Essentials</a>
+<a class="docs-nav-link" href="../posts/24-copado-certified-fundamentals-1.html" data-item-id="24" data-search="Copado Certified Fundamentals 1 Copado Courses &amp; Certificates cloud platform software engineering">Copado Certified Fundamentals 1</a>
+<a class="docs-nav-link" href="../posts/16-data-science-orientation-ibm-cognitive-class.html" data-item-id="16" data-search="Data Science Orientation | IBM Cognitive Class IBM Courses &amp; Certificates data science and analytics ibm">Data Science Orientation | IBM Cognitive Class</a>
+<a class="docs-nav-link" href="../posts/39-databricks-fundamentals-accreditation.html" data-item-id="39" data-search="Databricks Fundamentals Accreditation Databricks Courses &amp; Certificates data science and analytics databricks">Databricks Fundamentals Accreditation</a>
+<a class="docs-nav-link" href="../posts/17-digital-skills-artificial-intelligence.html" data-item-id="17" data-search="Digital Skills: Artificial Intelligence Accenture Courses &amp; Certificates artificial intelligence accenture">Digital Skills: Artificial Intelligence</a>
+<a class="docs-nav-link" href="../posts/48-flosum-certified-professional.html" data-item-id="48" data-search="Flosum Certified Professional Flosum Courses &amp; Certificates salesforce dev-ops software engineering">Flosum Certified Professional</a>
+<a class="docs-nav-link" href="../posts/41-gpt-builder-course-mastering-specialized-ai-agents.html" data-item-id="41" data-search="GPT Builder Course: Mastering Specialized AI Agents Udemy Courses &amp; Certificates artificial intelligence gen ai ai agents">GPT Builder Course: Mastering Specialized AI Agents</a>
+<a class="docs-nav-link" href="../posts/33-html-foundational.html" data-item-id="33" data-search="HTML Foundational Booz Allen Courses &amp; Certificates scripting languages html web development">HTML Foundational</a>
+<a class="docs-nav-link" href="../posts/51-javascript-typescript-class.html" data-item-id="51" data-search="JavaScript / TypeScript Class Stony Point Inc Courses &amp; Certificates javascript typescript salesforce">JavaScript / TypeScript Class</a>
+<a class="docs-nav-link" href="../posts/31-javascript-foundational.html" data-item-id="31" data-search="JavaScript Foundational Booz Allen Courses &amp; Certificates scripting languages javascript web development">JavaScript Foundational</a>
+<a class="docs-nav-link" href="../posts/12-lockheed-martin-web-guild.html" data-item-id="12" data-search="Lockheed Martin Web Guild Lockheed Martin Information Services Courses &amp; Certificates web development Security">Lockheed Martin Web Guild</a>
+<a class="docs-nav-link" href="../posts/11-oracle-idevelop-series.html" data-item-id="11" data-search="Oracle iDevelop Series Oracle Corporation Courses &amp; Certificates cloud platform oracle">Oracle iDevelop Series</a>
+<a class="docs-nav-link" href="../posts/40-palantir-foundry-aip-artificial-intelligence-platform-builder-foundations.html" data-item-id="40" data-search="Palantir Foundry &amp; AIP (Artificial Intelligence Platform) Builder Foundations Palantir Courses &amp; Certificates artificial intelligence data science and analytics palantir">Palantir Foundry &amp; AIP (Artificial Intelligence Platform) Builder Foundations</a>
+<a class="docs-nav-link" href="../posts/36-provar-automated-essentials-certification.html" data-item-id="36" data-search="Provar Automated Essentials Certification University of Provar Courses &amp; Certificates qa and software testing automated testing provar">Provar Automated Essentials Certification</a>
+<a class="docs-nav-link" href="../posts/38-python-foundational.html" data-item-id="38" data-search="Python Foundational Booz Allen Courses &amp; Certificates scripting languages python">Python Foundational</a>
+<a class="docs-nav-link" href="../posts/45-qa-software-test-engineering-java-page-objects.html" data-item-id="45" data-search="QA Software Test Engineering: Java Page Objects Booz Allen Courses &amp; Certificates qa software automation testing java provar software testing qa software engineering">QA Software Test Engineering: Java Page Objects</a>
+<a class="docs-nav-link" href="../posts/14-salesforce-certified-administrator-sca.html" data-item-id="14" data-search="Salesforce Certified Administrator (SCA) Salesforce Courses &amp; Certificates cloud platform salesforce">Salesforce Certified Administrator (SCA)</a>
+<a class="docs-nav-link" href="../posts/30-salesforce-certified-ai-associate.html" data-item-id="30" data-search="Salesforce Certified AI Associate Salesforce Courses &amp; Certificates salesforce">Salesforce Certified AI Associate</a>
+<a class="docs-nav-link" href="../posts/18-salesforce-certified-associate.html" data-item-id="18" data-search="Salesforce Certified Associate Salesforce Courses &amp; Certificates cloud platform salesforce">Salesforce Certified Associate</a>
+<a class="docs-nav-link" href="../posts/19-salesforce-certified-marketing-cloud-email-specialist.html" data-item-id="19" data-search="Salesforce Certified Marketing Cloud Email Specialist Salesforce Courses &amp; Certificates cloud platform salesforce">Salesforce Certified Marketing Cloud Email Specialist</a>
+<a class="docs-nav-link" href="../posts/26-salesforce-certified-platform-app-builder.html" data-item-id="26" data-search="Salesforce Certified Platform App Builder Salesforce Courses &amp; Certificates cloud platform salesforce">Salesforce Certified Platform App Builder</a>
+<a class="docs-nav-link" href="../posts/29-salesforce-certified-platform-developer-i.html" data-item-id="29" data-search="Salesforce Certified Platform Developer I Salesforce Courses &amp; Certificates salesforce">Salesforce Certified Platform Developer I</a>
+<a class="docs-nav-link" href="../posts/23-salesforce-certified-service-cloud-consultant.html" data-item-id="23" data-search="Salesforce Certified Service Cloud Consultant Salesforce Courses &amp; Certificates cloud platform salesforce">Salesforce Certified Service Cloud Consultant</a>
+<a class="docs-nav-link" href="../posts/84-splunk-from-cisco-using-fields.html" data-item-id="84" data-search="Splunk (from Cisco) | Using Fields Splunk (from Cisco) Courses &amp; Certificates splunk enterprise (from cisco) splunk search processing language (spl) devops">Splunk (from Cisco) | Using Fields</a>
+<a class="docs-nav-link" href="../posts/85-splunk-enterprise-from-cisco-visualizations.html" data-item-id="85" data-search="Splunk Enterprise (from Cisco) | Visualizations Splunk (from Cisco) Courses &amp; Certificates splunk enterprise (from cisco) splunk search processing language (spl) devops">Splunk Enterprise (from Cisco) | Visualizations</a>
+<a class="docs-nav-link" href="../posts/32-sql-foundational.html" data-item-id="32" data-search="SQL Foundational Booz Allen Courses &amp; Certificates scripting languages sql web development">SQL Foundational</a>
+<a class="docs-nav-link" href="../posts/13-xml-soap-api-e-commerce-series.html" data-item-id="13" data-search="XML / SOAP API &amp; e-Commerce Series Architag International Corporation Courses &amp; Certificates web development api xml">XML / SOAP API &amp; e-Commerce Series</a>
+</div></details>
+<details class="docs-group" data-group="presentations"><summary><i class="docs-group-icon fa-solid fa-chalkboard-user" aria-hidden="true"></i><span>Presentations &amp; Workshops</span><span class="docs-group-count">4</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/43-agentic-ai-innovation-session-with-aws-and-salesforce.html" data-item-id="43" data-search="Agentic AI Innovation Session with AWS and Salesforce Booz Allen Presentations &amp; Workshops artificial intelligence cloud platform aws salesforce">Agentic AI Innovation Session with AWS and Salesforce</a>
+<a class="docs-nav-link" href="../posts/1-aws-llms-an-approach-to-generate-synthetic-financial-data.html" data-item-id="1" data-search="AWS &amp; LLMs: An approach to generate synthetic financial data Amazon Web Services (AWS) Presentations &amp; Workshops aws cloud platform artificial intelligence">AWS &amp; LLMs: An approach to generate synthetic financial data</a>
+<a class="docs-nav-link" href="../posts/8-aws-bedrock-genai-workshop.html" data-item-id="8" data-search="AWS Bedrock GenAI Workshop Udemy Presentations &amp; Workshops aws gen ai artificial intelligence langchain">AWS Bedrock GenAI Workshop</a>
+<a class="docs-nav-link" href="../posts/7-gpt-builder-course-mastering-specialized-ai-agents.html" data-item-id="7" data-search="GPT Builder Course: Mastering Specialized AI Agents Udemy Presentations &amp; Workshops ai agents gen ai chatgpt artificial intelligence">GPT Builder Course: Mastering Specialized AI Agents</a>
+</div></details>
+<details class="docs-group" data-group="case-studies" open><summary><i class="docs-group-icon fa-solid fa-file-lines" aria-hidden="true"></i><span>Case Studies</span><span class="docs-group-count">4</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/69-rag-implementation-projects.html" data-item-id="69" data-search="RAG Implementation Projects Booz Allen Case Studies rag (retrieval augmented generation) gen ai artificial intelligence palantir AIP">RAG Implementation Projects</a>
+<a class="docs-nav-link" href="../posts/42-case-study-automated-testing-optimizing-selenium-tests.html" data-item-id="42" data-search="Case Study: Automated Testing | Optimizing Selenium Tests Selenium Case Studies qa and software testing automated testing">Case Study: Automated Testing | Optimizing Selenium Tests</a>
+<a class="docs-nav-link" href="../posts/44-case-study-salesforce-palantir-colab.html" data-item-id="44" data-search="Case Study: Salesforce / Palantir Colab Booz Allen Case Studies palantir salesforce palantir foundry">Case Study: Salesforce / Palantir Colab</a>
+<a class="docs-nav-link" href="../posts/52-palantir-python-pyspark-code.html" data-item-id="52" data-search="Palantir Python / PySpark Code Palantir Case Studies pyspark python palantir">Palantir Python / PySpark Code</a>
+</div></details>
+<details class="docs-group" data-group="awards"><summary><i class="docs-group-icon fa-solid fa-trophy" aria-hidden="true"></i><span>Awards</span><span class="docs-group-count">9</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/77-awards.html" data-item-id="77" data-search="Awards Booz Allen Awards awards">Awards</a>
+<a class="docs-nav-link" href="../posts/72-gold-award.html" data-item-id="72" data-search="Gold Award Booz Allen Awards awards">Gold Award</a>
+<a class="docs-nav-link" href="../posts/78-73-yoy-reduction-in-prod-defects-by-our-team.html" data-item-id="78" data-search="73% YoY Reduction in PROD Defects by our Team Booz Allen Awards awards">73% YoY Reduction in PROD Defects by our Team</a>
+<a class="docs-nav-link" href="../posts/74-bronze-award.html" data-item-id="74" data-search="Bronze Award Booz Allen Awards awards">Bronze Award</a>
+<a class="docs-nav-link" href="../posts/79-business-school-scholarship-winner.html" data-item-id="79" data-search="Business School Scholarship Winner EDHEC Awards awards">Business School Scholarship Winner</a>
+<a class="docs-nav-link" href="../posts/75-gold-award.html" data-item-id="75" data-search="Gold Award Booz Allen Awards awards">Gold Award</a>
+<a class="docs-nav-link" href="../posts/76-platinum-award.html" data-item-id="76" data-search="Platinum Award Booz Allen Awards awards">Platinum Award</a>
+<a class="docs-nav-link" href="../posts/73-silver-award.html" data-item-id="73" data-search="Silver Award Booz Allen Awards awards">Silver Award</a>
+<a class="docs-nav-link" href="../posts/80-university-activities.html" data-item-id="80" data-search="University Activities NC State Awards awards">University Activities</a>
+</div></details>
+<details class="docs-group" data-group="summary" open><summary><i class="docs-group-icon fa-regular fa-rectangle-list" aria-hidden="true"></i><span>Summary</span><span class="docs-group-count">2</span><i class="fa-solid fa-chevron-right docs-group-caret" aria-hidden="true"></i></summary><div class="docs-group-list">
+<a class="docs-nav-link" href="../posts/64-palantir-experience.html" data-item-id="64" data-search="Palantir Experience Booz Allen Summary palantir palantir foundry data science and analytics">Palantir Experience</a>
+<a class="docs-nav-link" href="../posts/66-technology-behind-this-website.html" data-item-id="66" data-search="Technology Behind this Website Booz Allen Summary artificial intelligence gen ai html javascript cursor ai">Technology Behind this Website</a>
+</div></details></nav>
+      </div>
+    </aside>
+    <main id="main-content" class="docs-main" tabindex="-1">
+      <article id="docs-article" class="docs-article">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span>Work Experience</span></nav>
+        <h1 id="article-title">RAG Implementation</h1>
+        <div class="docs-meta"><span class="sponsor-logo"><img src="../img/logo/dark/booz-allen-hamilton.svg" alt="Booz Allen Hamilton" title="Booz Allen"></span></div>
+        
+        <div id="article-content" class="article-content"><h3>This Website as a RAG Implementation: A Technical Case Study</h3>
+
+<h4>What is RAG and How This Site Demonstrates It</h4>
+
+<p class="article-image"><img src="../img/cards/68.png" alt="RAG Implementation"></p>
+
+<p><b>Retrieval-Augmented Generation (RAG)</b> is an AI pattern that combines information retrieval with text generation to produce accurate, contextual responses. This portfolio website serves as a practical implementation of RAG principles, demonstrating how structured data retrieval can enhance content delivery and user experience.</p>
+
+<h4>RAG Components in This Implementation</h4>
+
+<h4>1. Knowledge Base (Retrieval Layer)</h4>
+<ul>
+<li><b>Structured Data Source:</b> Excel spreadsheet (040625-skills.xlsx) containing 67+ professional experiences, certifications, and projects</li>
+<li><b>Content Repository:</b> HTML include files (drs/inc/html/) with detailed descriptions, code samples, and documentation</li>
+<li><b>Metadata System:</b> Categorized by event types, skills, sponsors, dates, and featured status</li>
+<li><b>Machine-Readable Format:</b> CSV export (040625-skills-machine-readable.csv) for AI parsing and analysis</li>
+</ul>
+
+<h4>2. Retrieval Mechanism</h4>
+<ul>
+<li><b>Dynamic Content Loading:</b> JavaScript fetches and processes HTML includes based on /*inc/ placeholders</li>
+<li><b>Contextual Filtering:</b> Content filtered by categories, skills, and user navigation patterns</li>
+<li><b>Semantic Organization:</b> Content grouped by professional themes (Certifications, Case Studies, Presentations)</li>
+<li><b>Search Capabilities:</b> URL-based routing (#item/66) for direct content retrieval</li>
+</ul>
+
+<h4>3. Generation Layer</h4>
+<ul>
+<li><b>Template-Based Rendering:</b> Dynamic HTML generation using JavaScript templates</li>
+<li><b>Contextual Assembly:</b> Content pieces assembled based on user queries and navigation</li>
+<li><b>Responsive Presentation:</b> Content adapted for different viewing contexts (cards, lightbox, mobile)</li>
+<li><b>Citation System:</b> Source attribution through direct links and file references</li>
+</ul>
+
+<h4>RAG Workflow in Action</h4>
+
+<h4>User Query → Retrieval → Generation Process:</h4>
+
+<ol>
+<li><b>Query Input:</b> User clicks on a portfolio item or navigates to specific content</li>
+<li><b>Retrieval Phase:</b>
+   <ul>
+   <li>System identifies relevant data from Excel spreadsheet</li>
+   <li>Fetches corresponding HTML include files</li>
+   <li>Processes image placeholders and dynamic content</li>
+   </ul>
+</li>
+<li><b>Context Assembly:</b>
+   <ul>
+   <li>Combines structured data with rich content</li>
+   <li>Applies styling and formatting templates</li>
+   <li>Integrates related information (sponsors, dates, verification links)</li>
+   </ul>
+</li>
+<li><b>Generation Output:</b>
+   <ul>
+   <li>Renders complete, contextual presentation</li>
+   <li>Provides interactive elements (lightbox, image expansion)</li>
+   <li>Maintains source citations and verification links</li>
+   </ul>
+</li>
+</ol>
+
+<h4>Technical Implementation Details</h4>
+
+<h4>Data Architecture</h4>
+<pre><code>// Retrieval mechanism example
+function processContentWithIncludes(content, detailContent, item) {
+  // Replace placeholders with actual content
+  processedContent = content.replace(/\[*inc\]/g, item.e_id + '.html');
+  
+  // Fetch and integrate external content
+  fetch(`drs/inc/html/${filename}`)
+    .then(response =&gt; response.text())
+    .then(content =&gt; {
+      // Process and integrate retrieved content
+    });
+}</code></pre>
+
+<h4>Content Integration</h4>
+<ul>
+<li><b>Placeholder System:</b> /*inc/, /*image/, /*e_title/ for dynamic content insertion</li>
+<li><b>Multi-Source Assembly:</b> Combines spreadsheet data with HTML content files</li>
+<li><b>Contextual Processing:</b> Strips HTML tags for machine readability while preserving structure</li>
+</ul>
+
+<h4>RAG Benefits Demonstrated</h4>
+
+<h4>1. Accuracy and Grounding</h4>
+<ul>
+<li><b>Source Attribution:</b> Every piece of content links back to verifiable sources</li>
+<li><b>Structured Data:</b> Professional experiences tied to specific dates, sponsors, and verification URLs</li>
+<li><b>Content Validation:</b> HTML includes provide detailed, accurate descriptions</li>
+</ul>
+
+<h4>2. Scalability and Maintainability</h4>
+<ul>
+<li><b>Modular Content:</b> Individual HTML files for each portfolio item</li>
+<li><b>Centralized Data:</b> Single spreadsheet manages all metadata and relationships</li>
+<li><b>Dynamic Updates:</b> Content changes reflect immediately without code modifications</li>
+</ul>
+
+<h4>3. User Experience Enhancement</h4>
+<ul>
+<li><b>Contextual Presentation:</b> Content adapted based on user navigation patterns</li>
+<li><b>Interactive Elements:</b> Lightbox galleries, image expansion, and responsive design</li>
+<li><b>Search and Discovery:</b> URL-based routing enables direct access to specific content</li>
+</ul>
+
+<h4>RAG vs. Traditional Approaches</h4>
+
+<h4>Traditional Static Website:</h4>
+<ul>
+<li>Fixed content in HTML files</li>
+<li>Manual updates required for each change</li>
+<li>Limited search and filtering capabilities</li>
+<li>No dynamic content assembly</li>
+</ul>
+
+<h4>This RAG Implementation:</h4>
+<ul>
+<li>Dynamic content assembly from multiple sources</li>
+<li>Structured data enables complex queries and filtering</li>
+<li>Automated content integration and processing</li>
+<li>Scalable architecture supporting content growth</li>
+</ul>
+
+<h4>Real-World RAG Applications</h4>
+
+<p>This implementation demonstrates principles used in:</p>
+<ul>
+<li><b>Enterprise Knowledge Bases:</b> Combining structured data with rich content</li>
+<li><b>Documentation Systems:</b> Dynamic assembly of technical documentation</li>
+<li><b>Content Management:</b> Modular content with centralized metadata</li>
+<li><b>AI-Powered Search:</b> Contextual retrieval and presentation</li>
+</ul>
+
+<h4>Technical Stack and RAG Components</h4>
+
+<ul>
+<li><b>Retrieval Layer:</b> Excel/XLSX data processing, HTML include system</li>
+<li><b>Processing Layer:</b> JavaScript ES6 modules, DOM manipulation, content assembly</li>
+<li><b>Generation Layer:</b> Dynamic HTML rendering, responsive templates, interactive elements</li>
+<li><b>Storage Layer:</b> File-based content system, structured data formats</li>
+</ul>
+
+<h4>Conclusion</h4>
+
+<p>This portfolio website exemplifies RAG principles by demonstrating how structured data retrieval can enhance content generation and user experience. The implementation shows that RAG isn't limited to AI chatbots—it's a powerful pattern for any system that needs to combine structured data with rich content to provide accurate, contextual, and engaging user experiences.</p>
+
+<p>The modular architecture, dynamic content assembly, and source attribution system make this a practical example of how RAG principles can be applied to create more intelligent, maintainable, and user-friendly web applications.</p>
+
+<div class="section-divider" data-content-style="content-style-bd32a03b"></div>
+</div>
+        <div class="detail-tags" aria-label="Related skills"><a class="tag" href="../index.html#rag-%28retrieval-augmented-generation%29">rag (retrieval augmented generation)</a><a class="tag" href="../index.html#gen-ai">gen ai</a><a class="tag" href="../index.html#artificial-intelligence">artificial intelligence</a><a class="tag" href="../index.html#javascript">javascript</a><a class="tag" href="../index.html#web-development">web development</a></div>
+        <nav class="docs-article-nav" aria-label="Previous and next articles in category"><a rel="prev" href="../posts/67-rag-app-using-github-repo-as-datasource.html"><small><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</small>RAG App using GitHub Repo as Datasource</a><a rel="next" href="../posts/70-software-cots-skills.html"><small>Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></small>Software (COTS) &amp; Skills</a></nav>
+      </article>
+      <footer id="footer-container" class="footer docs-footer"><div class="shell">
+  <nav aria-label="Footer navigation">
+    <a href="../index.html">Home</a>
+    <a href="../index.html#item/50">Professional Overview</a>
+    <a href="../index.html#item/53">Endorsements</a>
+    <a href="../index.html#item/64">Palantir Foundry</a>
+    <a href="../index.html#item/69">Retrieval Augmented Generation (RAG)</a>
+    <a href="../index.html#item/66">About This Site</a>
+    <a href="../steve-dooley-web-resume-1220.pdf">Resume in pdf</a>
+    <a href="https://www.linkedin.com/in/stevedooley/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  </nav>
+  <p>Site built using Cursor AI</p>
+  <p>&copy; 2026 Steve Dooley. All rights reserved.</p>
+</div>
+</footer>
+    </main>
+  </div>
+  <dialog id="image-dialog" class="image-dialog" aria-label="Enlarged image"><button type="button" class="close-image icon-button" aria-label="Close expanded image"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><img id="expanded-image" alt=""></dialog>
+</body>
+</html>

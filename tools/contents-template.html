@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Portfolio Contents | Steve Dooley, MBA</title>
+  <link rel="icon" href="img/profile-steve-dooley-v2.jfif">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/contents.css">
+</head>
+<body class="contents-page">
+  <main class="contents-main">
+    <header class="contents-header">
+      <h1>Portfolio contents</h1>
+      <p>{{COUNT}} published posts</p>
+    </header>
+    <div class="contents-table-wrap" tabindex="0" role="region" aria-label="Portfolio post reference">
+      <table class="contents-table" aria-label="Portfolio posts in ascending E ID order">
+        <colgroup><col class="id"><col class="title"><col class="type"><col class="tags"><col class="sponsor"></colgroup>
+        <thead><tr><th scope="col">E ID</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Tags</th><th scope="col">Sponsoring organization</th></tr></thead>
+        <tbody>
+{{ROWS}}
+        </tbody>
+      </table>
+    </div>
+    <section class="contents-tags" aria-labelledby="tag-heading">
+      <h2 id="tag-heading">Tags</h2>
+      <p>Number of published posts using each tag.</p>
+      <ul class="tag-frequency">
+{{TAGS}}
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
