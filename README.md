@@ -20,7 +20,6 @@ Online links and embedded YouTube, Google Slides and Denser AI content require i
 index.html                       Documentation-style homepage and article reader
 cards-display.html               Exact copy of the previous card-based homepage HTML
 content.html                     Generated, unlinked post reference and alphabetical tag counts
-contents.html                    Compatibility redirect to content.html
 posts/                           Generated crawlable article HTML for every published post
 sitemap.xml                      Homepage + all published article canonical URLs
 llms.txt                         Agent-readable index of the published articles
@@ -112,7 +111,7 @@ Every published workbook row now receives a static HTML article in `posts/`. The
 
 `python tools/update-local-data.py` automatically generates every published article, the homepage's crawlable navigation, the URL lookup, the personal reference `content.html`, `sitemap.xml`, `robots.txt`, and `llms.txt`. The generator automatically assigns a lowercase, hyphenated filename beginning with the post ID. The registry `data/seo-pilot.json` retains existing filenames when titles change. Do not change published slugs without planning URL compatibility. If unpublishing a post, remove the old static HTML from the deployment as well.
 
-The reference page is deliberately unlinked and noindex, and now has an alphabetical tag frequency section counting distinct published posts per tag (case-insensitive). The historic `contents.html` URL redirects to `content.html`.
+The reference page is deliberately unlinked and noindex, and now has an alphabetical tag frequency section counting distinct published posts per tag (case-insensitive).
 
 `llms.txt` is an initial Markdown index for AI agents, grouped by article category, with absolute canonical links and short descriptions drawn from the articles. It follows the proposed format at https://llmstxt.org/. It is not a guaranteed mechanism for AI discovery or citation. No duplicate Markdown article files are required for this initial release.
 
